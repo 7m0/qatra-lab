@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استمع</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+button{width:min(88vw,88vh);height:min(88vw,88vh);border-radius:50%;border:4px solid #fff;cursor:pointer;
+background:radial-gradient(circle at 35% 30%,#ffd54f,#ffb300 60%,#f57f17);box-shadow:0 4px 14px rgba(13,59,102,.35);
+display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+button:active{transform:scale(.92)}
+button.playing{animation:pulse 1s infinite ease-in-out}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,179,0,.25),0 4px 14px rgba(13,59,102,.35)}}
+svg{width:55%;height:55%;fill:#0d3b66}
+</style></head><body>
+<button id="b" aria-label="استمع"><svg id="i" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
+<script>
+var f=(new URLSearchParams(location.search).get('f')||'01').replace(/[^0-9]/g,'').slice(0,2);
+var a=new Audio('audio/'+f+'.mp3'),b=document.getElementById('b');
+b.onclick=function(){if(a.paused){a.currentTime=0;a.play();}else{a.pause();}};
+a.onplay=function(){b.classList.add('playing')};a.onpause=a.onended=function(){b.classList.remove('playing')};
+</script></body></html>
