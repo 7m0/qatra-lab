@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر قطرة: أثبت تفسيرك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#e8f4ff;--deep:#1565c0;--blue:#1e88e5;--ok:#2e7d32;--okbg:#e8f5e9;--no:#c62828;--nobg:#ffebee;--sun:#ffb300;--card:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Tajawal',sans-serif;background:linear-gradient(180deg,#bfe3ff 0%,#e8f4ff 45%,#fff 100%);min-height:100vh;color:#17324d}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header h1{font-size:1.35rem;margin:0;color:var(--deep)}
+.prog{display:flex;gap:6px}
+.prog span{width:34px;height:10px;border-radius:6px;background:#cfe3f7}
+.prog span.on{background:var(--blue)}
+.prog span.done{background:var(--ok)}
+.screen{display:none;background:var(--card);border-radius:22px;padding:20px;margin-top:14px;box-shadow:0 6px 24px rgba(21,101,192,.12)}
+.screen.show{display:block;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}
+h2{margin:0 0 6px;color:var(--deep);font-size:1.45rem}
+.lead{font-size:1.15rem;margin:0 0 14px;line-height:1.8}
+.btn{font-family:inherit;font-size:1.15rem;font-weight:700;border:0;border-radius:14px;padding:12px 26px;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 4px 0 #0d47a1}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0d47a1}
+.btn:disabled{background:#9db8d3;box-shadow:none;cursor:default}
+.btn.sec{background:#fff;color:var(--deep);border:2px solid var(--blue);box-shadow:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.center{text-align:center}
+input{font-family:inherit;font-size:1.15rem;padding:10px 14px;border:2px solid #9cc7ef;border-radius:12px;width:100%;max-width:340px}
+label{font-weight:700;display:block;margin:10px 0 6px}
+.mascot{width:120px;height:auto}
+/* Q1 */
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 16px}
+.slot{aspect-ratio:1;border:3px dashed #9cc7ef;border-radius:16px;display:flex;align-items:center;justify-content:center;position:relative;background:#f4faff;cursor:pointer;overflow:hidden}
+.slot .n{position:absolute;top:6px;right:8px;background:var(--deep);color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:800;z-index:2}
+.slot img{width:100%;height:100%;object-fit:cover}
+.slot.ok{border:3px solid var(--ok)}.slot.bad{border:3px solid var(--no)}
+.pool{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pic{aspect-ratio:1;border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.15);cursor:pointer;background:#ddeefe}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic.used{opacity:.2;pointer-events:none}
+.arrow{color:var(--blue);font-weight:800}
+/* Q2 */
+.sent{font-size:1.3rem;line-height:2.6;margin:6px 0;padding:6px 12px;border-radius:12px}
+.sent.ok{background:var(--okbg)}.sent.bad{background:var(--nobg)}
+.blank{display:inline-block;min-width:96px;padding:0 10px;border-bottom:3px solid var(--blue);text-align:center;cursor:pointer;color:var(--deep);font-weight:800;border-radius:8px 8px 0 0}
+.blank.sel{background:#fff3c4;border-bottom-color:var(--sun)}
+.blank.empty::after{content:'\00a0?\00a0';color:#9cc7ef}
+.bank{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;justify-content:center}
+.word{font-family:inherit;font-size:1.25rem;font-weight:700;padding:8px 18px;border-radius:30px;border:2px solid var(--blue);background:#fff;color:var(--deep);cursor:pointer}
+.word.used{opacity:.25;pointer-events:none}
+/* Q3 */
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.case{border:3px solid #cfe3f7;border-radius:18px;padding:10px;text-align:center;cursor:pointer;background:#fbfdff}
+.case.sel{border-color:var(--sun);background:#fffbea}
+.case.ok{border-color:var(--ok);background:var(--okbg)}.case.bad{border-color:var(--no);background:var(--nobg)}
+.case b{font-size:1.25rem;color:var(--deep)}
+.case p{margin:6px 0 0;font-size:1.05rem;line-height:1.6}
+.opt{display:block;width:100%;text-align:right;font-family:inherit;font-size:1.15rem;padding:12px 16px;margin:8px 0;border-radius:14px;border:2px solid #cfe3f7;background:#fff;cursor:pointer;line-height:1.6}
+.opt.sel{border-color:var(--sun);background:#fffbea}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--no);background:var(--nobg)}
+/* feedback */
+.fb{display:none;margin:14px 0;padding:12px 16px;border-radius:14px;font-size:1.15rem;line-height:1.8;align-items:flex-start;gap:10px}
+.fb.show{display:flex}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.no{background:#fff8e1;color:#8a5a00}
+.fb.show-ans{background:#e3f2fd;color:var(--deep)}
+.fb .ico{font-size:1.8rem;line-height:1}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+/* cert */
+.cert{border:6px double var(--sun);border-radius:22px;padding:22px;text-align:center;background:radial-gradient(circle at top,#fffdf3,#fff)}
+.cert h2{font-size:1.8rem}
+.stars{font-size:2.4rem;letter-spacing:6px}
+.score{font-size:2.6rem;font-weight:800;color:var(--deep)}
+.cert ul{text-align:right;display:inline-block;font-size:1.1rem;line-height:1.9;margin:8px 0}
+.tip{background:#f4faff;border-radius:14px;padding:10px 14px;margin-top:10px;font-size:1.1rem;line-height:1.8;text-align:right}
+@media (max-width:620px){.slots,.pool{grid-template-columns:repeat(2,1fr)}.cases{grid-template-columns:1fr}.sent{font-size:1.15rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>💧 مختبر قطرة: أثبت تفسيرك</h1>
+  <div class="prog" id="prog"><span></span><span></span><span></span></div>
+</header>
+
+<!-- start -->
+<section class="screen show" id="s-start">
+  <div class="row" style="flex-wrap:nowrap">
+    <svg class="mascot" viewBox="0 0 120 150" aria-hidden="true"><path d="M60 6C60 6 14 64 14 96a46 46 0 0 0 92 0C106 64 60 6 60 6z" fill="#4fc3f7" stroke="#0277bd" stroke-width="4"/><ellipse cx="42" cy="78" rx="8" ry="14" fill="#fff" opacity=".6"/><circle cx="46" cy="100" r="6" fill="#0d3b66"/><circle cx="74" cy="100" r="6" fill="#0d3b66"/><path d="M46 118q14 12 28 0" stroke="#0d3b66" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="36" cy="112" r="5" fill="#f48fb1" opacity=".7"/><circle cx="84" cy="112" r="5" fill="#f48fb1" opacity=".7"/></svg>
+    <div>
+      <h2>أهلًا بك في مختبري!</h2>
+      <p class="lead">أنا قطرة 💧. رافقتني في رحلتي من البحر إلى الغيمة، فهل تستطيع أن تفسّر كيف تشكّلت الغيمة؟ أجب عن ثلاثة أسئلة لتحصل على شهادة "مفسّر الغيوم".</p>
+    </div>
+  </div>
+  <label for="nm">اسمي:</label><input id="nm" autocomplete="off">
+  <label for="cl">صفّي:</label><input id="cl" autocomplete="off" placeholder="مثل: ٣/٢">
+  <div class="actions"><button class="btn" id="go" disabled>لنبدأ 🚀</button></div>
+</section>
+
+<!-- Q1 -->
+<section class="screen" id="s-q1">
+  <h2>السؤال الأول: أرتّب رحلة قطرة</h2>
+  <p class="lead">اضغط الصور بالترتيب الصحيح لمراحل تشكّل الغيمة. لإرجاع صورة، اضغط عليها في المربّع.</p>
+  <div class="slots" id="slots"></div>
+  <div class="pool" id="pool"></div>
+  <div class="fb" id="fb1"></div>
+  <div class="actions"><button class="btn" id="chk1" disabled>تحقّق ✔</button><button class="btn" id="nx1" style="display:none">السؤال التالي ⬅</button></div>
+</section>
+
+<!-- Q2 -->
+<section class="screen" id="s-q2">
+  <h2>السؤال الثاني: أبني تفسيري</h2>
+  <p class="lead">اختر الفراغ، ثم اضغط الكلمة المناسبة لتكمل تفسير تشكّل الغيمة. انتبه: بعض الكلمات لن تحتاج إليها!</p>
+  <div id="sents"></div>
+  <div class="bank" id="bank"></div>
+  <div class="fb" id="fb2"></div>
+  <div class="actions"><button class="btn" id="chk2" disabled>تحقّق ✔</button><button class="btn" id="nx2" style="display:none">السؤال التالي ⬅</button></div>
+</section>
+
+<!-- Q3 -->
+<section class="screen" id="s-q3">
+  <h2>السؤال الثالث: أستدلّ من تجربتي</h2>
+  <p class="lead">تذكّر الحالتين اللتين قارنت بينهما في رحلة الواقع المعزّز. كمية الماء والتسخين ودقائق الغبار متماثلة فيهما.</p>
+  <p class="lead" style="margin-bottom:8px"><b>أ) في أيّ حالة تشكّلت الغيمة؟</b></p>
+  <div class="cases" id="cases"></div>
+  <div class="fb" id="fb3a"></div>
+  <div id="q3b" style="display:none">
+    <p class="lead" style="margin:16px 0 4px"><b>ب) ما دليلك من تجربتك؟</b></p>
+    <div id="opts"></div>
+    <div class="fb" id="fb3b"></div>
+  </div>
+  <div class="actions"><button class="btn" id="chk3" disabled>تحقّق ✔</button><button class="btn" id="nx3" style="display:none">شهادتي 🏅</button></div>
+</section>
+
+<!-- certificate -->
+<section class="screen" id="s-cert">
+  <div class="cert" id="cert"></div>
+  <div class="actions">
+    <a class="btn sec" href="https://mywebar.com/p/Project_1_82lxrsrzat" target="_blank" rel="noopener" id="backAR" style="text-decoration:none">🔍 عُد إلى رحلة قطرة</a>
+    <button class="btn" onclick="location.reload()">أعِد المحاولة للتدرّب 🔁</button>
+  </div>
+</section>
+</div>
+
+<script>
+/* ===== إعداد إرسال النتائج إلى نموذج المعلّم (Google Forms) ===== */
+const RESULTS = { url: "", fields: { name:"", cls:"", score:"", q1:"", q2:"", q3:"", details:"" } };
+
+const S = { name:"", cls:"", q1:0, q2:0, q3:0, att:{q1:0,q2:0,q3a:0,q3b:0}, miss:[] };
+const $ = id => document.getElementById(id);
+function show(id, step){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));
+  $(id).classList.add('show');
+  const ps=[...$('prog').children];
+  ps.forEach((p,i)=>{p.className = i<step-1?'done':(i===step-1?'on':'');});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function fb(el, kind, html){
+  const ico = kind==='ok'?'🌟':(kind==='no'?'💡':'📘');
+  el.className='fb show '+kind; el.innerHTML='<span class="ico">'+ico+'</span><div>'+html+'</div>';
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* start */
+function chkStart(){ $('go').disabled = !($('nm').value.trim() && $('cl').value.trim()); }
+$('nm').oninput=chkStart; $('cl').oninput=chkStart;
+$('go').onclick=()=>{ S.name=$('nm').value.trim(); S.cls=$('cl').value.trim(); show('s-q1',1); };
+
+/* ===== Q1 ===== */
+const STAGES=[
+ {id:1, img:'img/s1.jpg', alt:'تسخّن الشمس ماء البحر فيتبخّر'},
+ {id:2, img:'img/s2.jpg', alt:'يصعد بخار الماء مع الهواء الدافئ'},
+ {id:3, img:'img/s3.jpg', alt:'يبرد الهواء فيتكثّف البخار حول الغبار'},
+ {id:4, img:'img/s4.jpg', alt:'تتجمّع القطرات فتتشكّل الغيمة'}];
+const EXPL1='الترتيب الصحيح: <b>١</b> تسخّن الشمس ماء البحر فيتبخّر، <b>٢</b> يصعد بخار الماء إلى الأعلى، <b>٣</b> يبرد الهواء فيتكثّف البخار حول دقائق الغبار إلى قطرات صغيرة جدًّا، <b>٤</b> تتجمّع القطرات فتتشكّل الغيمة.';
+let placed=[null,null,null,null], q1lock=false;
+function renderQ1(){
+  $('slots').innerHTML='';
+  placed.forEach((st,i)=>{
+    const d=document.createElement('div'); d.className='slot'; d.dataset.i=i;
+    d.innerHTML='<span class="n">'+'١٢٣٤'[i]+'</span>'+(st?'<img src="'+st.img+'" alt="'+st.alt+'">':'');
+    d.onclick=()=>{ if(q1lock||!placed[i])return; placed[i]=null; renderQ1(); };
+    $('slots').appendChild(d);
+  });
+  $('pool').querySelectorAll('.pic').forEach(p=>{
+    p.classList.toggle('used', placed.some(x=>x&&x.id==p.dataset.id));
+  });
+  $('chk1').disabled = placed.includes(null) || q1lock;
+}
+shuffle([...STAGES]).forEach(st=>{
+  const p=document.createElement('div'); p.className='pic'; p.dataset.id=st.id;
+  p.innerHTML='<img src="'+st.img+'" alt="'+st.alt+'" title="'+st.alt+'">';
+  p.onclick=()=>{ if(q1lock)return; const k=placed.indexOf(null); if(k<0)return; placed[k]=st; renderQ1(); $('fb1').className='fb'; };
+  $('pool').appendChild(p);
+});
+renderQ1();
+function q1hint(o){
+  if(o[0]!==1) return 'ماذا يحدث <b>أولًا</b> للماء في البحر؟ تذكّر من الذي يسخّنه. أعد ترتيب الصور وحاول مرّة أخرى.';
+  if(o.indexOf(3)<o.indexOf(2)) return 'لا يمكن أن يتكثّف البخار قبل أن يصعد إلى الأعلى! البخار يصعد أوّلًا، ثم يبرد هناك. حاول مرّة أخرى.';
+  if(o.indexOf(4)<o.indexOf(3)) return 'القطرات لا تتجمّع قبل أن تتكوّن! متى تتكوّن القطرات الصغيرة جدًّا؟ حاول مرّة أخرى.';
+  return 'راجع ترتيب الصور، وحاول مرّة أخرى.';
+}
+$('chk1').onclick=()=>{
+  const o=placed.map(x=>x.id); S.att.q1++;
+  const right=o.join()==='1,2,3,4';
+  [...$('slots').children].forEach((d,i)=>d.classList.add(o[i]===i+1?'ok':'bad'));
+  if(right){ if(S.att.q1===1)S.q1=1; q1lock=true; fb($('fb1'),'ok','أحسنت! '+EXPL1); done1(); }
+  else if(S.att.q1>=2){ q1lock=true; placed=[...STAGES]; renderQ1(); [...$('slots').children].forEach(d=>d.classList.add('ok')); fb($('fb1'),'show-ans','لا بأس، تعلّمنا معًا. '+EXPL1); done1(); }
+  else { S.miss.push('ترتيب مراحل تشكّل الغيمة'); fb($('fb1'),'no',q1hint(o)); setTimeout(()=>{placed=[null,null,null,null];renderQ1();},1800); }
+};
+function done1(){ $('chk1').style.display='none'; $('nx1').style.display=''; }
+$('nx1').onclick=()=>show('s-q2',2);
+
+/* ===== Q2 ===== */
+const SENTS=[
+ {parts:['عندما ',0,' الشمس ماء البحر ',1,' ويصعد إلى الأعلى.'], ans:['تسخّن','يتبخّر'], topic:'التسخين يسبّب التبخّر',
+  hint:w=>w.includes('يذوب')?'الذوبان يحوّل الثلج إلى ماء سائل، فماذا يحدث للماء عندما تسخّنه الشمس؟':(w.includes('يتجمّد')?'التجمّد يحدث عند البرودة، لكنّ الشمس هنا تسخّن الماء. فماذا يحدث له؟':'تذكّر زرّ «ابدأ الرحلة»: ماذا تفعل الشمس بماء البحر؟ وماذا يحدث له بعد ذلك؟')},
+ {parts:['لأنّ الهواء في الأعلى ',2,'، ',3,' بخار الماء حول دقائق الغبار إلى قطرات صغيرة جدًّا.'], ans:['بارد','يتكثّف'], topic:'التبريد يسبّب التكثّف',
+  hint:w=>w.includes('ساخن')?'في الحالة التي تشكّلت فيها الغيمة، هل كان الهواء في الأعلى ساخنًا أم باردًا؟':(w.includes('يتجمّد')?'التجمّد يحوّل الماء إلى ثلج، أمّا بخار الماء عندما يبرد فيتحوّل إلى قطرات ماء. ما اسم ذلك؟':'ماذا يحدث لبخار الماء عندما يبرد ويصبح قطرات؟')},
+ {parts:['لذلك ',4,' القطرات الصغيرة، فتتشكّل ',5,'.'], ans:['تتجمّع','الغيمة'], topic:'تجمّع القطرات يشكّل الغيمة',
+  hint:w=>'القطرة الواحدة صغيرة جدًّا لا نراها. ماذا تفعل القطرات الكثيرة لتصبح شيئًا نراه في السماء؟'}];
+const WORDS=['تسخّن','يتبخّر','بارد','يتكثّف','تتجمّع','الغيمة','يتجمّد','ساخن','يذوب'];
+const fill=Array(6).fill(null); let sel=0; const sOk=[false,false,false]; let q2lock=false;
+function renderQ2(){
+  $('sents').innerHTML='';
+  SENTS.forEach((s,si)=>{
+    const d=document.createElement('div'); d.className='sent'+(sOk[si]?' ok':''); d.id='sent'+si;
+    s.parts.forEach(p=>{
+      if(typeof p==='string'){ d.appendChild(document.createTextNode(p)); return; }
+      const b=document.createElement('span'); b.className='blank'+(fill[p]?'':' empty')+(sel===p&&!q2lock?' sel':''); b.textContent=fill[p]||'';
+      b.onclick=()=>{ if(q2lock||sOk[si])return; if(fill[p]){fill[p]=null;} sel=p; renderQ2(); };
+      d.appendChild(b);
+    });
+    $('sents').appendChild(d);
+  });
+  [...$('bank').children].forEach(w=>w.classList.toggle('used',fill.includes(w.textContent)));
+  $('chk2').disabled = fill.includes(null)||q2lock;
+}
+shuffle([...WORDS]).forEach(w=>{
+  const b=document.createElement('button'); b.className='word'; b.textContent=w;
+  b.onclick=()=>{ if(q2lock)return;
+    if(sel===null||fill[sel]!==null||sOk[Math.floor(sel/2)]){ sel=fill.findIndex((x,i)=>x===null&&!sOk[Math.floor(i/2)]); }
+    if(sel<0||sel===null)return; fill[sel]=w;
+    const nx=fill.findIndex((x,i)=>x===null&&!sOk[Math.floor(i/2)]); sel=nx<0?null:nx; renderQ2(); $('fb2').className='fb'; };
+  $('bank').appendChild(b);
+});
+renderQ2();
+$('chk2').onclick=()=>{
+  S.att.q2++; const hints=[];
+  SENTS.forEach((s,si)=>{
+    if(sOk[si])return;
+    const w=[fill[si*2],fill[si*2+1]];
+    if(w[0]===s.ans[0]&&w[1]===s.ans[1]){ sOk[si]=true; if(S.att.q2===1)S.q2++; }
+    else { hints.push({si,txt:s.hint(w)}); S.miss.push(s.topic); }
+  });
+  if(!hints.length){ q2lock=true; renderQ2(); fb($('fb2'),'ok','رائع! فسّرت تشكّل الغيمة تفسيرًا صحيحًا: الشمس تسخّن الماء فيتبخّر، ثم يبرد البخار في الأعلى فيتكثّف حول دقائق الغبار، ثم تتجمّع القطرات فتتشكّل الغيمة.'); done2(); return; }
+  if(S.att.q2>=2){
+    hints.forEach(h=>{ fill[h.si*2]=SENTS[h.si].ans[0]; fill[h.si*2+1]=SENTS[h.si].ans[1]; });
+    q2lock=true; sel=null; renderQ2(); hints.forEach(h=>$('sent'+h.si).classList.add('ok'));
+    fb($('fb2'),'show-ans','أكملت لك الجمل الصحيحة، اقرأها جيّدًا: الشمس تسخّن الماء فيتبخّر، ثم يبرد البخار في الأعلى فيتكثّف حول دقائق الغبار إلى قطرات، ثم تتجمّع القطرات فتتشكّل الغيمة.'); done2(); return;
+  }
+  hints.forEach(h=>{ fill[h.si*2]=null; fill[h.si*2+1]=null; });
+  sel=fill.findIndex(x=>x===null); renderQ2();
+  hints.forEach(h=>$('sent'+h.si).classList.add('bad'));
+  fb($('fb2'),'no',(SENTS.length-hints.length?'أحسنت في الجمل الخضراء! ':'')+'راجع الجملة الحمراء:<br>'+hints.map(h=>'• '+h.txt).join('<br>'));
+};
+function done2(){ $('chk2').style.display='none'; $('nx2').style.display=''; }
+$('nx2').onclick=()=>show('s-q3',3);
+
+/* ===== Q3 ===== */
+const therm=(c,lvl)=>'<svg viewBox="0 0 40 110" width="34" height="92" aria-hidden="true"><rect x="13" y="6" width="14" height="76" rx="7" fill="#fff" stroke="#546e7a" stroke-width="3"/><rect x="17" y="'+(82-lvl)+'" width="6" height="'+lvl+'" fill="'+c+'"/><circle cx="20" cy="92" r="13" fill="'+c+'" stroke="#546e7a" stroke-width="3"/></svg>';
+const scene=(c,lvl,flakes)=>'<svg viewBox="0 0 220 120" width="100%" style="max-width:260px" aria-hidden="true"><rect width="220" height="120" rx="12" fill="'+(flakes?'#d6ecff':'#ffe9cf')+'"/><circle cx="30" cy="26" r="16" fill="#ffb300"/><rect y="88" width="220" height="32" fill="#1e88e5"/>'+[60,100,140].map(x=>'<path d="M'+x+' 86 q-6 -10 0 -20 q6 -10 0 -20" stroke="#fff" stroke-width="3" fill="none" opacity=".9"/>').join('')+(flakes?'<text x="150" y="30" font-size="18">❄️</text><text x="110" y="22" font-size="14">❄️</text>':'')+'<g transform="translate(176,6)">'+therm(c,lvl).replace('<svg','<svg x="0" y="0"')+'</g></svg>';
+const CASES=[
+ {k:'a', name:'الحالة (أ)', txt:'يتبخّر الماء، ولا يبرد الهواء المحمّل ببخار الماء بدرجة كافية.', art:scene('#e53935',60,false)},
+ {k:'b', name:'الحالة (ب)', txt:'يتبخّر الماء، ثم يبرد الهواء المحمّل ببخار الماء بدرجة كافية.', art:scene('#1e88e5',18,true)}];
+const OPTS=shuffle([
+ {k:'ok', t:'في الحالة (ب) برد الهواء بدرجة كافية، فتكثّف بخار الماء حول دقائق الغبار إلى قطرات.'},
+ {k:'more', t:'في الحالة (ب) كان ماء البحر أكثر.', h:'تذكّر: كمية الماء كانت متساوية في الحالتين! ما الشيء الوحيد الذي اختلف بينهما؟'},
+ {k:'evap', t:'التبخّر وحده يكفي لتشكّل الغيمة.', h:'في الحالة (أ) تبخّر الماء أيضًا، ومع ذلك لم تتشكّل غيمة! إذن ماذا كان ينقص؟'}]);
+let st3='a', pickCase=null, pickOpt=null;
+CASES.forEach(c=>{
+  const d=document.createElement('div'); d.className='case'; d.dataset.k=c.k;
+  d.innerHTML=c.art+'<div><b>'+c.name+'</b></div><p>'+c.txt+'</p>';
+  d.onclick=()=>{ if(st3!=='a')return; pickCase=c.k; [...$('cases').children].forEach(x=>x.classList.toggle('sel',x===d)); $('chk3').disabled=false; $('fb3a').className='fb'; };
+  $('cases').appendChild(d);
+});
+OPTS.forEach(o=>{
+  const b=document.createElement('button'); b.className='opt'; b.textContent=o.t; b.dataset.k=o.k;
+  b.onclick=()=>{ if(st3!=='b')return; pickOpt=o; [...$('opts').children].forEach(x=>x.classList.toggle('sel',x===b)); $('chk3').disabled=false; $('fb3b').className='fb'; };
+  $('opts').appendChild(b);
+});
+function toB(){ st3='b'; $('q3b').style.display=''; $('chk3').disabled=true; }
+$('chk3').onclick=()=>{
+  if(st3==='a'){
+    S.att.q3a++; const el=[...$('cases').children].find(x=>x.dataset.k===pickCase); el.classList.remove('sel');
+    if(pickCase==='b'){ if(S.att.q3a===1)S.q3++; el.classList.add('ok'); fb($('fb3a'),'ok','صحيح! تشكّلت الغيمة في الحالة (ب).'); toB(); }
+    else if(S.att.q3a>=2){ el.classList.add('bad'); [...$('cases').children][1].classList.add('ok'); fb($('fb3a'),'show-ans','تشكّلت الغيمة في <b>الحالة (ب)</b>، لأنّ الهواء فيها برد بدرجة كافية.'); toB(); }
+    else { S.miss.push('دور التبريد الكافي في تشكّل الغيمة'); el.classList.add('bad'); setTimeout(()=>el.classList.remove('bad'),1600); fb($('fb3a'),'no','تذكّر ما رأيته بالعدسة: في أيّ حالة تمسّكت جزيئات الماء بدقيقة الغبار وكوّنت قطرات؟ حاول مرّة أخرى.'); $('chk3').disabled=true; }
+    return;
+  }
+  S.att.q3b++; const btn=[...$('opts').children].find(x=>x.dataset.k===pickOpt.k); btn.classList.remove('sel');
+  if(pickOpt.k==='ok'){ if(S.att.q3b===1)S.q3++; btn.classList.add('ok'); fb($('fb3b'),'ok','أحسنت! هذا هو الدليل: التبخّر وحده لا يكفي، فلا بدّ أن يبرد بخار الماء بدرجة كافية ليتكثّف إلى قطرات تتجمّع فتتشكّل الغيمة.'); done3(); }
+  else if(S.att.q3b>=2){ btn.classList.add('bad'); [...$('opts').children].find(x=>x.dataset.k==='ok').classList.add('ok'); fb($('fb3b'),'show-ans','الدليل الصحيح: في الحالة (ب) برد الهواء بدرجة كافية، فتكثّف البخار إلى قطرات. التبخّر وحده لا يكفي لتشكّل الغيمة.'); done3(); }
+  else { S.miss.push('الاستدلال بالملاحظة على دور التبريد'); btn.classList.add('bad'); setTimeout(()=>btn.classList.remove('bad'),1600); fb($('fb3b'),'no',pickOpt.h+' حاول مرّة أخرى.'); $('chk3').disabled=true; }
+};
+function done3(){ st3='done'; $('chk3').style.display='none'; $('nx3').style.display=''; }
+$('nx3').onclick=()=>{ cert(); send(); };
+
+/* ===== certificate ===== */
+function cert(){
+  const t=S.q1+S.q2+S.q3;
+  let title,stars,msg;
+  if(t===6){title='مفسّر غيوم خبير';stars='⭐⭐⭐';msg='فسّرت كيفية تشكّل الغيوم تفسيرًا صحيحًا وكاملًا. أنت جاهز لتشرحها لزملائك!';}
+  else if(t>=4){title='مفسّر غيوم ماهر';stars='⭐⭐';msg='فسّرت معظم مراحل تشكّل الغيوم تفسيرًا صحيحًا. راجع ما في البطاقة أدناه لتصبح خبيرًا.';}
+  else {title='مستكشف غيوم';stars='⭐';msg='بدأت رحلتك في تفسير تشكّل الغيوم. عُد إلى رحلة قطرة بالواقع المعزّز، وركّز على النقاط أدناه، ثم أعد المحاولة.';}
+  const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+  const it=(n,s,m)=>'<li>'+n+': <b>'+ar(s)+' من '+ar(m)+'</b></li>';
+  $('cert').innerHTML='<div class="stars">'+stars+'</div><h2>شهادة '+title+'</h2><p class="lead">تُمنح هذه الشهادة إلى: <b>'+esc(S.name)+'</b> ('+esc(S.cls)+')</p><div class="score">'+ar(t)+' / ٦</div><ul>'+it('أرتّب رحلة قطرة',S.q1,1)+it('أبني تفسيري',S.q2,3)+it('أستدلّ من تجربتي',S.q3,2)+'</ul><p class="lead">'+msg+'</p>'+(S.miss.length?'<div class="tip">📌 <b>أراجع:</b> '+[...new Set(S.miss)].join('، ')+'.</div>':'')+'<p style="color:#6b8aa6;margin-top:12px">💡 الدرجة تُحسب من المحاولة الأولى في كل سؤال.</p>';
+  show('s-cert',4);
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function send(){
+  if(!RESULTS.url) return;
+  const f=RESULTS.fields, fd=new FormData(), t=S.q1+S.q2+S.q3;
+  const put=(k,v)=>{ if(f[k]) fd.append(f[k],v); };
+  put('name',S.name); put('cls',S.cls); put('score',t); put('q1',S.q1); put('q2',S.q2); put('q3',S.q3);
+  put('details','محاولات: س١='+S.att.q1+'، س٢='+S.att.q2+'، س٣أ='+S.att.q3a+'، س٣ب='+S.att.q3b+(S.miss.length?' | يراجع: '+[...new Set(S.miss)].join('، '):''));
+  fetch(RESULTS.url,{method:'POST',mode:'no-cors',body:fd}).catch(()=>{});
+}
+</script>
+</body>
+</html>
