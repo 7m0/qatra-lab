@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>رحلة الماء في البحرين | جولة 360°</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/pannellum.css">
+<style>
+:root{--blue:#1565c0;--sky:#e3f2fd;--deep:#0d3b66;--sun:#ffb300;--ok:#2e7d32;--bad:#c62828}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Tajawal',sans-serif;background:#0d3b66;color:#12324f}
+button{font-family:inherit;cursor:pointer}
+#pano{position:fixed;inset:0}
+.pnlm-hotspot-base{left:0}
+.pnlm-load-box p,.pnlm-about-msg{display:none!important}
+/* top bar */
+#bar{position:fixed;top:0;left:0;right:0;z-index:20;display:none;align-items:center;gap:12px;padding:10px 14px;background:linear-gradient(180deg,rgba(13,59,102,.92),rgba(13,59,102,.0));color:#fff}
+#bar .title{font-weight:800;font-size:20px;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+#dots{display:flex;gap:8px;margin-inline-start:auto}
+#dots span{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;font-weight:800;font-size:16px}
+#dots span.on{background:var(--sun);color:#3a2600;border-color:#fff}
+#dots span.done{background:#43a047;border-color:#fff}
+#gyro{background:rgba(255,255,255,.2);border:2px solid #fff;color:#fff;border-radius:22px;padding:6px 12px;font-size:15px;font-weight:700}
+#gyro.on{background:var(--sun);color:#3a2600}
+/* hotspot */
+.hs{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,var(--sun) 31% 60%,rgba(255,179,0,.0) 61%);cursor:pointer}
+.hs::before,.hs::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:4px solid var(--sun);animation:ring 1.6s infinite ease-out}
+.hs::after{animation-delay:.8s}
+.hs.seen{background:radial-gradient(circle,#fff 0 30%,#43a047 31% 60%,rgba(0,0,0,0) 61%)}
+.hs.seen::before,.hs.seen::after{border-color:#43a047;animation-duration:2.6s}
+@keyframes ring{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.hs .lbl{position:absolute;top:70px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(13,59,102,.85);color:#fff;font-weight:700;font-size:15px;padding:3px 10px;border-radius:12px}
+/* cards */
+.overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(8,30,55,.55);padding:16px}
+.overlay.show{display:flex}
+.card{background:#fff;border-radius:26px;box-shadow:0 18px 50px rgba(0,0,0,.35);max-width:620px;width:100%;padding:22px 24px;text-align:center;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.card h2{margin:4px 0 10px;color:var(--deep);font-size:26px}
+.card p{font-size:20px;line-height:1.7;margin:8px 0}
+.btn{border:none;border-radius:18px;padding:13px 26px;font-size:21px;font-weight:800;background:var(--blue);color:#fff;box-shadow:0 5px 0 #0b4a8f;margin:8px 6px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0b4a8f}
+.btn.sun{background:var(--sun);color:#3a2600;box-shadow:0 5px 0 #c58800}
+.btn.ghost{background:var(--sky);color:var(--blue);box-shadow:0 5px 0 #bbdefb}
+.btn[disabled]{opacity:.45}
+.stw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stw div{background:var(--sky);border-radius:18px;padding:12px 6px;font-weight:800;font-size:20px;color:var(--deep)}
+.stw i{display:block;font-style:normal;font-size:38px;margin-bottom:4px}
+.tip{font-size:17px!important;color:#5a6b7d}
+/* info panel */
+#info .card{max-width:680px}
+#info img{width:min(300px,70vw);border-radius:50%;border:6px solid var(--sky);margin:6px auto;display:none}
+#info .fix{background:#fff8e1;border-radius:14px;padding:8px 12px;font-size:18px;color:#6d4c00}
+.aud{display:inline-flex;align-items:center;gap:8px;background:var(--sky);color:var(--blue);border:none;border-radius:16px;padding:8px 16px;font-size:18px;font-weight:800}
+/* start */
+#start{position:fixed;inset:0;z-index:50;background:linear-gradient(rgba(13,59,102,.35),rgba(13,59,102,.75)),url(img/p1.jpg) center/cover;display:flex;align-items:center;justify-content:center;padding:16px}
+#start .card{max-width:560px}
+.drop{font-size:74px;line-height:1;animation:bob 2s infinite ease-in-out}
+@keyframes bob{50%{transform:translateY(-10px)}}
+#start h1{margin:6px 0;color:var(--deep);font-size:34px;font-weight:800}
+/* final ordering */
+#final{position:fixed;inset:0;z-index:45;display:none;background:linear-gradient(180deg,#bbdefb,#e3f2fd 55%,#fff);overflow:auto;padding:18px 14px 30px;text-align:center}
+#final h2{color:var(--deep);font-size:28px;margin:6px 0}
+#final .sub{font-size:19px;margin:0 0 14px}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:980px;margin:0 auto 6px}
+.slot{min-height:116px;border:3px dashed #90caf9;border-radius:18px;background:rgba(255,255,255,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:6px}
+.slot b{position:absolute;top:4px;right:8px;color:#90caf9;font-size:18px}
+.slot.next{border-color:var(--sun);background:#fff8e1}
+.slot.ok{border:3px solid var(--ok);background:#e8f5e9}
+.slot.bad{border:3px solid var(--bad);background:#ffebee}
+.arrows{max-width:980px;margin:0 auto;color:#64b5f6;font-size:22px;letter-spacing:8px}
+.pool{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:980px;margin:16px auto}
+.cardx{width:128px;min-height:108px;border:none;border-radius:18px;background:#fff;box-shadow:0 5px 0 #bbdefb,0 6px 16px rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:var(--deep);padding:6px}
+.cardx i{font-style:normal;font-size:40px}
+.cardx.placed{visibility:hidden}
+.slot .cardx{box-shadow:none;background:transparent;width:100%;min-height:0}
+#msg{min-height:34px;font-size:20px;font-weight:700;margin:8px 0}
+#msg.ok{color:var(--ok)}#msg.bad{color:var(--bad)}
+.confetti{position:fixed;top:-20px;font-size:28px;z-index:60;animation:fall 2.6s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (max-width:760px){.slots{grid-template-columns:repeat(3,1fr)}.arrows{display:none}#bar .title{font-size:16px}#dots span{width:28px;height:28px;font-size:14px}}
+</style>
+</head>
+<body>
+<div id="pano" dir="ltr"></div>
+
+<div id="bar">
+  <div class="title" id="sceneTitle"></div>
+  <button id="gyro" title="حرّك الجهاز">📱 حرّك الجهاز</button>
+  <div id="dots"><span>١</span><span>٢</span><span>٣</span><span>٤</span></div>
+</div>
+
+<div id="start">
+  <div class="card">
+    <div class="drop">💧</div>
+    <h1>رحلة الماء في البحرين</h1>
+    <p>جولة افتراضية 360° في أربعة أماكن من حياتنا اليومية.</p>
+    <div class="stw"><div><i>👁️</i>أرى</div><div><i>🧠</i>أفكّر</div><div><i>❓</i>أتساءل</div></div>
+    <p class="tip">جهّز ورقتك وقلمك، وشغّل السمّاعة.</p>
+    <button class="btn sun" id="go">ابدأ الرحلة</button>
+  </div>
+</div>
+
+<div class="overlay" id="stwCard">
+  <div class="card">
+    <h2 id="stwTitle"></h2>
+    <p>أدِر المشهد بإصبعك، وانظر حولك من جميع الجهات.</p>
+    <div class="stw"><div><i>👁️</i>أرى</div><div><i>🧠</i>أفكّر</div><div><i>❓</i>أتساءل</div></div>
+    <p>اكتب أو ارسم في ورقتك، ثم ابحث عن <b style="color:#e69500">النقطة اللامعة</b> واضغطها.</p>
+    <button class="btn" id="stwGo">هيّا نستكشف</button>
+  </div>
+</div>
+
+<div class="overlay" id="info">
+  <div class="card">
+    <h2 id="infoTitle"></h2>
+    <img id="infoImg" src="img/lens.jpg" alt="غيمة تحت العدسة المكبّرة">
+    <p id="infoText"></p>
+    <button class="aud" id="replay">🔊 استمع مرة أخرى</button>
+    <p class="fix">✏️ قارن ما كتبته بما سمعته، وصحّح إجابتك بالقلم الملوّن.</p>
+    <button class="btn ghost" id="infoBack">أعود إلى المشهد</button>
+    <button class="btn sun" id="nextBtn">المكان التالي ←</button>
+  </div>
+</div>
+
+<div id="final">
+  <h2>رتّب رحلة الماء 💧</h2>
+  <p class="sub">اضغط البطاقات بالترتيب الصحيح من الأول إلى الأخير.</p>
+  <div class="slots" id="slots"></div>
+  <div id="msg"></div>
+  <div class="pool" id="pool"></div>
+  <button class="btn ghost" id="undo">تراجع</button>
+  <button class="btn" id="check" disabled>تحقّق</button>
+  <button class="aud" id="replayFinal">🔊 استمع إلى قطرة</button>
+</div>
+
+<audio id="au" preload="auto"></audio>
+
+<script src="lib/pannellum.js"></script>
+<script>
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const SCENES = [
+  {id:'s1', img:'img/p1.jpg', title:'الساحل وقت الظهيرة', yaw:0, pitch:12,
+   hs:{yaw:29.4, pitch:47, label:'الشمس'}, audio:'audio/1.mp3',
+   text:'الشمس وقت الظهيرة قوية جدًّا؛ فهي تسخّن ماء البحر، وتسخّن الرمل، وتسخّن الهواء. <b>الشمس مصدر الحرارة.</b>'},
+  {id:'s2', img:'img/p2.jpg', title:'مطبخ البيت', yaw:-60, pitch:0,
+   hs:{yaw:11.1, pitch:-2, label:'القِدر'}, audio:'audio/2.mp3',
+   text:'عندما نسخّن الماء، يتحوّل إلى بخار ماء، وهذا هو <b>التبخّر</b>. بخار الماء غاز ينتشر في الهواء، ولا نراه بأعيننا.'},
+  {id:'s3', img:'img/p3.jpg', title:'كوب الماء البارد', yaw:60, pitch:-5,
+   hs:{yaw:-4.4, pitch:-31, label:'الكوب'}, audio:'audio/3.mp3',
+   text:'القطرات على الكوب من الخارج لم تخرج من داخله؛ فبخار الماء في الهواء لمس الكوب البارد، فبرد وتحوّل إلى قطرات ماء، وهذا هو <b>التكاثف</b>.'},
+  {id:'s4', img:'img/p4.jpg', title:'سماء البحرين', yaw:-50, pitch:10,
+   hs:{yaw:16.7, pitch:25, label:'العدسة المكبّرة 🔍'}, audio:'audio/4.mp3', lens:true,
+   text:'إذا نظرنا إلى الغيمة بعدسة مكبّرة، نرى قطرات ماء صغيرة جدًّا، وحُبيبات غبار، وهواءً. <b>الغيمة ليست قطنًا!</b>'}
+];
+const VAOV = 168.6;
+const au = document.getElementById('au');
+function play(src){ au.pause(); au.src = src; au.currentTime = 0; au.play().catch(()=>{}); }
+
+let cur = 0, seen = new Set(), viewer;
+const cfgScenes = {};
+SCENES.forEach((s,i)=>{
+  cfgScenes[s.id] = {
+    type:'equirectangular', panorama:s.img, haov:360, vaov:VAOV, vOffset:0,
+    yaw:s.yaw, pitch:s.pitch, hfov:95, minHfov:50, maxHfov:110, minPitch:-62, maxPitch:62,
+    hotSpots:[{pitch:s.hs.pitch, yaw:s.hs.yaw, cssClass:'hs', createTooltipFunc:(div)=>{
+      div.id='hs'+i; const l=document.createElement('span'); l.className='lbl'; l.textContent=s.hs.label; div.appendChild(l);
+    }, clickHandlerFunc:()=>openInfo(i)}]
+  };
+});
+
+function initViewer(){
+  viewer = pannellum.viewer('pano', {default:{firstScene:'s1', autoLoad:true, showControls:false, compass:false, sceneFadeDuration:900, autoRotate:0}, scenes:cfgScenes});
+  viewer.on('scenechange', id => { cur = SCENES.findIndex(s=>s.id===id); enterScene(); });
+  enterScene();
+}
+function enterScene(){
+  const s = SCENES[cur];
+  document.getElementById('sceneTitle').textContent = 'المكان ' + AR(cur+1) + ': ' + s.title;
+  document.querySelectorAll('#dots span').forEach((d,i)=>{ d.className = i<cur ? 'done' : (i===cur ? 'on' : ''); });
+  document.getElementById('stwTitle').textContent = 'المكان ' + AR(cur+1) + ': ' + s.title;
+  document.getElementById('stwCard').classList.add('show');
+}
+document.getElementById('stwGo').onclick = ()=>{ document.getElementById('stwCard').classList.remove('show'); };
+
+function openInfo(i){
+  const s = SCENES[i];
+  seen.add(i);
+  const h = document.getElementById('hs'+i); if(h) h.classList.add('seen');
+  document.getElementById('infoTitle').textContent = s.title;
+  document.getElementById('infoText').innerHTML = s.text;
+  document.getElementById('infoImg').style.display = s.lens ? 'block' : 'none';
+  document.getElementById('nextBtn').textContent = i===SCENES.length-1 ? 'أنهيت الأماكن ←' : 'المكان التالي ←';
+  document.getElementById('info').classList.add('show');
+  play(s.audio);
+}
+document.getElementById('replay').onclick = ()=> play(SCENES[cur].audio);
+document.getElementById('infoBack').onclick = ()=>{ au.pause(); document.getElementById('info').classList.remove('show'); };
+document.getElementById('nextBtn').onclick = ()=>{
+  au.pause(); document.getElementById('info').classList.remove('show');
+  if(cur < SCENES.length-1) viewer.loadScene(SCENES[cur+1].id);
+  else showFinal();
+};
+
+document.getElementById('go').onclick = ()=>{
+  document.getElementById('start').style.display='none';
+  document.getElementById('bar').style.display='flex';
+  play('audio/0.mp3');
+  initViewer();
+};
+
+/* gyroscope */
+const gyro = document.getElementById('gyro');
+gyro.onclick = async ()=>{
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined' && DeviceOrientationEvent.requestPermission){ await DeviceOrientationEvent.requestPermission(); }
+    if(viewer.isOrientationActive()){ viewer.stopOrientation(); gyro.classList.remove('on'); }
+    else { viewer.startOrientation(); gyro.classList.add('on'); }
+  }catch(e){}
+};
+if(!('DeviceOrientationEvent' in window) || !/Android|iPhone|iPad|Mobile|Tablet/i.test(navigator.userAgent)) gyro.style.display='none';
+
+/* final ordering */
+const STEPS = [['☀️','الشمس'],['♨️','تبخّر'],['💨','بخار في الهواء'],['❄️','تبريد'],['💧','قطرات'],['☁️','غيمة']];
+const HINTS = {
+  0:'ابدأ بمصدر الحرارة: من يسخّن الماء أولًا؟',
+  1:'ماذا يحدث للماء عندما يسخن؟',
+  2:'أين يذهب بخار الماء بعد التبخّر؟',
+  3:'تذكّر الكوب البارد: ماذا يحدث للبخار قبل أن يصبح قطرات؟',
+  4:'بعد التبريد، يتحوّل البخار إلى…',
+  5:'ماذا تكوّن القطرات الصغيرة الكثيرة معًا في السماء؟'
+};
+let order = [];
+function showFinal(){
+  document.getElementById('bar').style.display='none';
+  document.querySelectorAll('#dots span').forEach(d=>d.className='done');
+  document.getElementById('final').style.display='block';
+  buildFinal(); play('audio/5.mp3');
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function buildFinal(){
+  order=[];
+  const slots=document.getElementById('slots'); slots.innerHTML='';
+  for(let i=0;i<6;i++){ const d=document.createElement('div'); d.className='slot'+(i===0?' next':''); d.innerHTML='<b>'+AR(i+1)+'</b>'; slots.appendChild(d); }
+  const pool=document.getElementById('pool'); pool.innerHTML='';
+  let idx=shuffle([0,1,2,3,4,5]); if(idx.join()==='0,1,2,3,4,5') idx.reverse();
+  idx.forEach(k=>{ const b=document.createElement('button'); b.className='cardx'; b.dataset.k=k; b.innerHTML='<i>'+STEPS[k][0]+'</i>'+STEPS[k][1]; b.onclick=()=>place(b); pool.appendChild(b); });
+  setMsg('',''); refresh();
+}
+function place(b){
+  if(order.length>=6 || b.classList.contains('placed')) return;
+  order.push(+b.dataset.k); b.classList.add('placed'); refresh();
+}
+function refresh(){
+  const slots=[...document.querySelectorAll('.slot')];
+  slots.forEach((s,i)=>{
+    s.className='slot'+(i===order.length?' next':'');
+    s.innerHTML='<b>'+AR(i+1)+'</b>' + (order[i]!==undefined ? '<div class="cardx"><i>'+STEPS[order[i]][0]+'</i>'+STEPS[order[i]][1]+'</div>' : '');
+  });
+  document.getElementById('check').disabled = order.length<6;
+}
+document.getElementById('undo').onclick=()=>{
+  const k=order.pop(); if(k===undefined) return;
+  document.querySelector('.pool .cardx[data-k="'+k+'"]').classList.remove('placed'); setMsg('',''); refresh();
+};
+function setMsg(t,c){ const m=document.getElementById('msg'); m.textContent=t; m.className=c; }
+document.getElementById('check').onclick=()=>{
+  const slots=[...document.querySelectorAll('.slot')];
+  let firstBad=-1;
+  order.forEach((k,i)=>{ const ok=k===i; slots[i].classList.add(ok?'ok':'bad'); if(!ok && firstBad<0) firstBad=i; });
+  if(firstBad<0){
+    setMsg('أحسنت يا بطل! رتّبت رحلة الماء كاملة 🎉 الآن أخبر معلّمك بسؤالك.','ok');
+    for(let i=0;i<26;i++){ const c=document.createElement('div'); c.className='confetti'; c.textContent=['💧','☁️','⭐','☀️'][i%4]; c.style.left=Math.random()*100+'vw'; c.style.animationDelay=(Math.random()*.8)+'s'; document.body.appendChild(c); setTimeout(()=>c.remove(),3600); }
+  } else {
+    setMsg('فكّر مرة أخرى في البطاقة رقم '+AR(firstBad+1)+': '+HINTS[firstBad],'bad');
+    setTimeout(()=>{
+      // keep correct prefix, return the rest
+      const keep=order.slice(0,firstBad);
+      order.slice(firstBad).forEach(k=>document.querySelector('.pool .cardx[data-k="'+k+'"]').classList.remove('placed'));
+      order=keep; refresh();
+    },1800);
+  }
+};
+document.getElementById('replayFinal').onclick=()=>play('audio/5.mp3');
+</script>
+</body>
+</html>
