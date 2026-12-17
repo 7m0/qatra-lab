@@ -38,8 +38,10 @@ label{font-weight:700;display:block;margin:10px 0 6px}
 .slot img{width:100%;height:100%;object-fit:cover}
 .slot.ok{border:3px solid var(--ok)}.slot.bad{border:3px solid var(--no)}
 .pool{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.pic{aspect-ratio:1;border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.15);cursor:pointer;background:#ddeefe}
-.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic{border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.15);cursor:pointer;background:#fff}
+.pic img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.cap{display:block;padding:6px 4px;text-align:center;font-weight:700;font-size:1.02rem;color:var(--deep);line-height:1.4}
+.slot .cap{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,.88);font-size:.92rem}
 .pic.used{opacity:.2;pointer-events:none}
 .arrow{color:var(--blue);font-weight:800}
 /* Q2 */
@@ -171,17 +173,17 @@ $('go').onclick=()=>{ S.name=$('nm').value.trim(); S.cls=$('cl').value.trim(); s
 
 /* ===== Q1 ===== */
 const STAGES=[
- {id:1, img:'img/s1.jpg', alt:'تسخّن الشمس ماء البحر فيتبخّر'},
- {id:2, img:'img/s2.jpg', alt:'يصعد بخار الماء مع الهواء الدافئ'},
- {id:3, img:'img/s3.jpg', alt:'يبرد الهواء فيتكثّف البخار حول الغبار'},
- {id:4, img:'img/s4.jpg', alt:'تتجمّع القطرات فتتشكّل الغيمة'}];
+ {id:1, img:'img/s1.jpg', alt:'تسخّن الشمس ماء البحر فيتبخّر', cap:'يتبخّر ماء البحر'},
+ {id:2, img:'img/s2.jpg', alt:'يصعد بخار الماء مع الهواء الدافئ', cap:'يصعد بخار الماء'},
+ {id:3, img:'img/s3.jpg', alt:'يبرد الهواء فيتكثّف البخار حول الغبار', cap:'يتكثّف البخار حول الغبار'},
+ {id:4, img:'img/s4.jpg', alt:'تتجمّع القطرات فتتشكّل الغيمة', cap:'تتشكّل الغيمة'}];
 const EXPL1='الترتيب الصحيح: <b>١</b> تسخّن الشمس ماء البحر فيتبخّر، <b>٢</b> يصعد بخار الماء إلى الأعلى، <b>٣</b> يبرد الهواء فيتكثّف البخار حول دقائق الغبار إلى قطرات صغيرة جدًّا، <b>٤</b> تتجمّع القطرات فتتشكّل الغيمة.';
 let placed=[null,null,null,null], q1lock=false;
 function renderQ1(){
   $('slots').innerHTML='';
   placed.forEach((st,i)=>{
     const d=document.createElement('div'); d.className='slot'; d.dataset.i=i;
-    d.innerHTML='<span class="n">'+'١٢٣٤'[i]+'</span>'+(st?'<img src="'+st.img+'" alt="'+st.alt+'">':'');
+    d.innerHTML='<span class="n">'+'١٢٣٤'[i]+'</span>'+(st?'<img src="'+st.img+'" alt="'+st.alt+'"><span class="cap">'+st.cap+'</span>':'');
     d.onclick=()=>{ if(q1lock||!placed[i])return; placed[i]=null; renderQ1(); };
     $('slots').appendChild(d);
   });
@@ -192,7 +194,7 @@ function renderQ1(){
 }
 shuffle([...STAGES]).forEach(st=>{
   const p=document.createElement('div'); p.className='pic'; p.dataset.id=st.id;
-  p.innerHTML='<img src="'+st.img+'" alt="'+st.alt+'" title="'+st.alt+'">';
+  p.innerHTML='<img src="'+st.img+'" alt="'+st.alt+'" title="'+st.alt+'"><span class="cap">'+st.cap+'</span>';
   p.onclick=()=>{ if(q1lock)return; const k=placed.indexOf(null); if(k<0)return; placed[k]=st; renderQ1(); $('fb1').className='fb'; };
   $('pool').appendChild(p);
 });
